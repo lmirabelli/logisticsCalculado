@@ -1,0 +1,59 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo / Marca -->
+        <a routerLink="/resumen" class="navbar-brand">
+            <img src="/logo.png" alt="LogisticsCalculado">
+        </a>
+
+        <!-- Menú desktop -->
+        <div class="navbar-menu">
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-link nav-link-dashboard">
+                Dashboard
+            </a>
+            <a routerLink="/resumen" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                class="nav-link">
+                Resumen
+            </a>
+            <a routerLink="/addGanancia" routerLinkActive="active" class="nav-link">
+                + Ganancia
+            </a>
+            <a routerLink="/addGasto" routerLinkActive="active" class="nav-link">
+                + Gasto
+            </a>
+        </div>
+
+        <!-- Usuario y logout -->
+        <div class="navbar-user">
+            <span class="user-name">Hola, {{ nombreUsuario() }}!</span>
+            <button class="btn-logout" (click)="onLogout()">
+                Salir
+            </button>
+        </div>
+
+        <!-- Botón hamburguesa (mobile) -->
+        <button class="btn-menu" (click)="toggleMenu()" aria-label="Menú">
+            <span class="hamburger" [class.open]="menuAbierto()"></span>
+        </button>
+    </div>
+
+    <!-- Menú mobile desplegable -->
+    @if (menuAbierto()) {
+    <div class="mobile-menu">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link nav-link-dashboard">
+            Dashboard
+        </a>
+        <a routerLink="/resumen" routerLinkActive="active" (click)="toggleMenu()" class="nav-link">
+            Resumen
+        </a>
+        <a routerLink="/agregar-ganancia" routerLinkActive="active" (click)="toggleMenu()" class="nav-link">
+            + Ganancia
+        </a>
+        <a routerLink="/agregar-gasto" routerLinkActive="active" (click)="toggleMenu()" class="nav-link">
+            + Gasto
+        </a>
+        <button class="btn-logout-mobile" (click)="onLogout()">
+            Cerrar sesión
+        </button>
+    </div>
+    }
+</nav>

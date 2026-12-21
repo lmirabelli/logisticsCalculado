@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Chelsea+Market&family=Story+Script&display=swap');
+
+:root {
+  --color-1: #0D0B0E;
+  --color-2: #8B0000;
+  --color-3: #68C9A7;
+  --color-4: #4A5D3A;
+  --color-blanco: #FAFCFF;
+  --color-blanco-trp: #fafcff42;
+  
+  --color-2-hover: #A50000;
+  --color-4-hover: #5A6D4A;
+  --color-3-muted: #68c9a799;
+
+  --fuente-subtitulo: "Story Script", sans-serif;
+  --fuente-titulo: "Chelsea Market", system-ui;
+  --fuente-texto: "Bungee", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--fuente-texto);
+  background-color: var(--color-1);
+  color: var(--color-3);
+  min-height: 100vh;
+}

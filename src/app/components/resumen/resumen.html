@@ -1,0 +1,79 @@
+<div class="resumen-container">
+
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <p>Cargando tu resumen...</p>
+    </div>
+  } @else {
+    <div class="content">
+      <!-- Tarjetas de resumen -->
+      <div class="cards-resumen">
+        <div class="card card-ganancias">
+          <h3>Total Ganancias</h3>
+          <p class="monto">${{ totalGanancias() | number:'1.2-2' }}</p>
+        </div>
+
+        <div class="card card-gastos">
+          <h3>Total Gastos</h3>
+          <p class="monto">${{ totalGastos() | number:'1.2-2' }}</p>
+        </div>
+
+        <div class="card" [class.card-positivo]="balance() >= 0" [class.card-negativo]="balance() < 0">
+          <h3>Balance</h3>
+          <p class="monto">${{ balance() | number:'1.2-2' }}</p>
+        </div>
+      </div>
+
+      <!-- Sección de Ganancias -->
+      <section class="seccion">
+        <h2 class="titulo-seccion">Ganancias <button type="button" (click)="agregarGanancia()" class="btn-add">+</button></h2>
+        @if (ganancias().length === 0) {
+          <p class="empty-state">No tenés ganancias registradas aún.</p>
+        } @else {
+          <div class="lista-items">
+            @for (ganancia of ganancias(); track ganancia.id) {
+  <div class="item item-ganancia item-clickable" (click)="editarGanancia(ganancia.id)">
+    <div class="item-info">
+      <span class="item-zona">{{ ganancia.zona_ruta }}</span>
+      <span class="item-fecha">{{ formatFecha(ganancia.fecha || '') }}  ·  ⏱ {{ formatMinutos(ganancia.minutosRuta) }} · {{ formatPaquetesPorHora(ganancia.paquetesPorHora) }}</span>
+    </div>
+    <div class="item-detalles">
+      <span class="item-paquetes">
+        {{ ganancia.paquetes_entregados }}/{{ ganancia.paquetes_total }} paquetes
+        ({{ (ganancia.paquetes_entregados / ganancia.paquetes_total * 100).toFixed(2) }}%)
+      </span>
+      <span class="item-monto">
+        ${{ (ganancia.ganancia_paquete || 0) * (ganancia.paquetes_entregados || 0) | number:'1.2-2' }}
+      </span>
+    </div>
+  </div>
+}
+          </div>
+        }
+      </section>
+
+      <!-- Sección de Gastos -->
+      <section class="seccion">
+        <h2 class="titulo-seccion">Gastos <button type="button" (click)="agregarGasto()" class="btn-add">+</button></h2>
+        @if (gastos().length === 0) {
+          <p class="empty-state">No tenés gastos registrados aún.</p>
+        } @else {
+          <div class="lista-items">
+@for (gasto of gastos(); track gasto.id) {
+  <div class="item item-gasto item-clickable" (click)="editarGasto(gasto.id)">
+    <div class="item-info">
+      <span class="item-motivo">{{ gasto.motivo }}</span>
+      <span class="item-fecha">{{ formatFecha(gasto.fecha || '') }}</span>
+    </div>
+    <div class="item-detalles">
+      <span class="item-monto">-${{ gasto.cantidad_dinero | number:'1.2-2' }}</span>
+    </div>
+  </div>
+}
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

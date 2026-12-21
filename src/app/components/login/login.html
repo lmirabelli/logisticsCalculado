@@ -1,0 +1,70 @@
+<div class="login-container">
+  <div class="login-box">
+    <h1 class="title"><img src="/logo.png" alt="LogisticsCalculado" /></h1>
+    <p class="subtitle">Inicia sesión en tu cuenta</p>
+
+    <form (ngSubmit)="onLogin()" class="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="tu@email.com"
+          required
+          [disabled]="loading()"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input
+          type="password"
+          id="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="••••••••"
+          required
+          [disabled]="loading()"
+        />
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-message">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <span class="spinner"></span>
+        }
+        {{ loading() ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <div class="secondary-actions">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="onRecoverPassword()"
+        [disabled]="loading()"
+      >
+        Recuperar contraseña
+      </button>
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="onRegister()"
+        [disabled]="loading()"
+      >
+        Registrarse
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,107 @@
+<div class="dashboard-container">
+  @if (loading()) {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <p>Cargando dashboard...</p>
+    </div>
+  } @else {
+    <div class="dashboard-content">
+      <!-- Header -->
+      <header class="dashboard-header">
+        <h1 class="titulo">Dashboard</h1>
+        <p class="subtitulo">Resumen de {{ nombreUsuario() }}</p>
+      </header>
+
+      <!-- Totales generales -->
+      <section class="seccion totales-generales">
+        <h2 class="titulo-seccion">Totales Generales</h2>
+        <div class="grid-totales">
+          <div class="card-total card-ganancias">
+            <span class="etiqueta">Ganancias</span>
+            <span class="valor">{{ formatMoneda(totalGeneralGanancias()) }}</span>
+          </div>
+          <div class="card-total card-gastos">
+            <span class="etiqueta">Gastos</span>
+            <span class="valor">{{ formatMoneda(totalGeneralGastos()) }}</span>
+          </div>
+          <div class="card-total" [ngClass]="'card-beneficio ' + getClaseBeneficio(totalGeneralBeneficio())">
+            <span class="etiqueta">Beneficio</span>
+            <span class="valor">{{ formatMoneda(totalGeneralBeneficio()) }}</span>
+          </div>
+          <div class="card-total card-tiempo">
+            <span class="etiqueta">Tiempo trabajado</span>
+            <span class="valor">{{ formatHoras(totalHorasTrabajadas() * 60) }}</span>
+          </div>
+          <div class="card-total card-pph">
+            <span class="etiqueta">Promedio p/h</span>
+            <span class="valor">{{ formatPPH(promedioGeneralPPH()) }}</span>
+          </div>
+          <div class="card-total card-paquetes">
+            <span class="etiqueta">Paquetes entregados</span>
+            <span class="valor">
+              {{ totalPaquetesEntregados() }} / {{ totalPaquetesTotales() }}
+              <small class="porcentaje">({{ formatPorcentaje(totalPaquetesTotales() > 0 ? (totalPaquetesEntregados() / totalPaquetesTotales() * 100) : 0) }})</small>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Desglose por mes -->
+      <section class="seccion desglose-meses">
+        <h2 class="titulo-seccion">Desglose por Mes</h2>
+
+        @if (resumenMensual().length === 0) {
+          <p class="empty-state">Aún no hay datos para mostrar.</p>
+        } @else {
+          @for (mes of resumenMensual(); track mes.mes + mes.anio) {
+            <article class="card-mes">
+              <header class="card-mes-header">
+                <h3 class="mes-titulo">{{ mes.mes }}</h3>
+                <span class="mes-stats">
+                  {{ mes.cantidadRutas }} rutas · {{ mes.cantidadGastos }} gastos
+                </span>
+              </header>
+
+              <div class="card-mes-body">
+                <div class="fila-metricas">
+                  <div class="metrica">
+                    <span class="metrica-label">Ganancias</span>
+                    <span class="metrica-valor ganancias">{{ formatMoneda(mes.totalGanancias) }} <p class="submetrica-valor">{{formatMoneda(mes.totalGanancias / mes.minutosTrabajados * 60)}} p/h</p></span>
+                  </div>
+                  <div class="metrica">
+                    <span class="metrica-label">Gastos</span>
+                    <span class="metrica-valor gastos">{{ formatMoneda(mes.totalGastos) }}</span>
+                  </div>
+                  <div class="metrica">
+                    <span class="metrica-label">Beneficio</span>
+                    <span class="metrica-valor" [ngClass]="getClaseBeneficio(mes.beneficio)">
+                      {{ formatMoneda(mes.beneficio) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="fila-metricas">
+                  <div class="metrica">
+                    <span class="metrica-label">Tiempo trabajado</span>
+                    <span class="metrica-valor">{{ formatHoras(mes.minutosTrabajados) }}</span>
+                  </div>
+                  <div class="metrica">
+                    <span class="metrica-label">Promedio p/h</span>
+                    <span class="metrica-valor">{{ formatPPH(mes.promedioPaquetesPorHora) }}</span>
+                  </div>
+                  <div class="metrica">
+                    <span class="metrica-label">Entregas</span>
+                    <span class="metrica-valor porcentaje" [ngClass]="getClasePorcentaje(mes.porcentajeEntregas)">
+                      {{ mes.paquetesEntregados }}/{{ mes.paquetesTotales }}
+                      ({{ formatPorcentaje(mes.porcentajeEntregas) }})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          }
+        }
+      </section>
+    </div>
+  }
+</div>
