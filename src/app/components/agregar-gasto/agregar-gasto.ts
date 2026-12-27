@@ -14,6 +14,7 @@ import { NotificationService } from '../../services/notification';
 })
 export class AgregarGasto implements OnInit {
   motivo = signal<string>('');
+  vehiculo = signal<string>('');
   cantidadDinero = signal<number>(0);
   fecha = signal<string>('');
   perfilId = signal<number | null>(null);
@@ -96,6 +97,7 @@ export class AgregarGasto implements OnInit {
     }
 
     this.motivo.set(data.motivo || '');
+    this.vehiculo.set(data.vehiculo || '');
     this.cantidadDinero.set(data.cantidad_dinero || 0);
     this.fecha.set(data.fecha || this.obtenerFechaHoy());
 
@@ -105,6 +107,10 @@ export class AgregarGasto implements OnInit {
   async onSubmit() {
     if (!this.motivo().trim()) {
       this.notificationService.warning('Debes indicar el motivo del gasto.');
+      return;
+    }
+    if (!this.vehiculo().trim()) {
+      this.notificationService.warning('Escribe tu vehiculo');
       return;
     }
     if (this.cantidadDinero() <= 0) {
@@ -125,6 +131,7 @@ export class AgregarGasto implements OnInit {
 
     const payload = {
       motivo: this.motivo().trim(),
+      vehiculo: this.vehiculo().trim(),
       cantidad_dinero: this.cantidadDinero(),
       fecha: this.fecha(),
       usuario_id: this.perfilId()

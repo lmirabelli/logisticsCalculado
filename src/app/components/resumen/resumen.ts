@@ -26,6 +26,8 @@ export class Resumen implements OnInit {
   loading = signal<boolean>(true);
   totalGanancias = signal<number>(0);
   totalGastos = signal<number>(0);
+  minimoGarantizado = signal<number>(0);
+  vehiculo = signal<string>('')
   balance = signal<number>(0);
 
   constructor(
@@ -178,7 +180,8 @@ export class Resumen implements OnInit {
 
   calcularTotales() {
     const totalGan = this.ganancias().reduce((sum, g) => {
-      return sum + (g.ganancia_paquete || 0) * (g.paquetes_entregados || 0);
+      const gananciaEstimada = (g.ganancia_paquete || 0) * (g.paquetes_entregados || 0) > g.minimo_garantizado ? (g.ganancia_paquete || 0) * (g.paquetes_entregados || 0) : g.minimo_garantizado
+      return sum + gananciaEstimada;
     }, 0);
 
     const totalGas = this.gastos().reduce((sum, g) => {
@@ -241,5 +244,19 @@ export class Resumen implements OnInit {
       return;
     }
     this.router.navigate(['/addGasto'], { queryParams: { id } });
+  }
+
+  calcularGananciaDiaria = (entregados: number, beneficioUnitario: number, minimo: number) => {
+
+    let gEstimada = minimo
+    let impresionTexto = "--- MINIMO GARANTIZADO ---"
+
+    if(entregados * beneficioUnitario > minimo){
+      gEstimada = entregados * beneficioUnitario
+      impresionTexto = ""
+    }
+
+    return {gananciaEst: gEstimada, texto:impresionTexto }
+
   }
 }

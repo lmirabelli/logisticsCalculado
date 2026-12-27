@@ -36,7 +36,7 @@
   <div class="item item-ganancia item-clickable" (click)="editarGanancia(ganancia.id)">
     <div class="item-info">
       <span class="item-zona">{{ ganancia.zona_ruta }}</span>
-      <span class="item-fecha">{{ formatFecha(ganancia.fecha || '') }}  ·  ⏱ {{ formatMinutos(ganancia.minutosRuta) }} · {{ formatPaquetesPorHora(ganancia.paquetesPorHora) }}</span>
+      <span class="item-fecha">{{ formatFecha(ganancia.fecha || '') }}  ·  ⏱ {{ formatMinutos(ganancia.minutosRuta) }} · {{ formatPaquetesPorHora(ganancia.paquetesPorHora)}}  ·  {{ganancia.vehiculo}}  ·  {{calcularGananciaDiaria(ganancia.paquetes_entregados,ganancia.ganancia_paquete || 0,ganancia.minimo_garantizado).texto}}</span>
     </div>
     <div class="item-detalles">
       <span class="item-paquetes">
@@ -44,7 +44,7 @@
         ({{ (ganancia.paquetes_entregados / ganancia.paquetes_total * 100).toFixed(2) }}%)
       </span>
       <span class="item-monto">
-        ${{ (ganancia.ganancia_paquete || 0) * (ganancia.paquetes_entregados || 0) | number:'1.2-2' }}
+        ${{ calcularGananciaDiaria(ganancia.paquetes_entregados,ganancia.ganancia_paquete || 0,ganancia.minimo_garantizado).gananciaEst| number:'1.2-2' }}
       </span>
     </div>
   </div>
@@ -64,7 +64,7 @@
   <div class="item item-gasto item-clickable" (click)="editarGasto(gasto.id)">
     <div class="item-info">
       <span class="item-motivo">{{ gasto.motivo }}</span>
-      <span class="item-fecha">{{ formatFecha(gasto.fecha || '') }}</span>
+      <span class="item-fecha">{{ formatFecha(gasto.fecha || '')}}  ·  {{gasto.vehiculo?.toUpperCase()}}</span>
     </div>
     <div class="item-detalles">
       <span class="item-monto">-${{ gasto.cantidad_dinero | number:'1.2-2' }}</span>

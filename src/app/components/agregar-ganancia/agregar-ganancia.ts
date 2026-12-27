@@ -17,6 +17,8 @@ export class AgregarGanancia implements OnInit {
   paquetesEntregados = signal<number>(0);
   paquetesTotal = signal<number>(0);
   zonaRuta = signal<string>('');
+  vehiculoSeleccionado = signal<string>('');
+  minimoGarantizado = signal<number>(0);
   entregaPrimerPaquete = signal<string>('');
   entregaUltimoPaquete = signal<string>('');
   gananciaPaquete = signal<number>(0);
@@ -31,7 +33,13 @@ export class AgregarGanancia implements OnInit {
   tituloFormulario = signal<string>('Agregar Ganancia');
 
   gananciaTotal = computed(() => {
-    return this.paquetesEntregados() * this.gananciaPaquete();
+
+    const gananciasDePaquetes = this.paquetesEntregados() * this.gananciaPaquete()
+    let gananciaEstimada = this.minimoGarantizado()
+    if(gananciasDePaquetes > this.minimoGarantizado()){
+      gananciaEstimada = gananciasDePaquetes
+    }
+    return gananciaEstimada;
   });
 
   constructor(
@@ -108,6 +116,8 @@ export class AgregarGanancia implements OnInit {
     this.paquetesEntregados.set(data.paquetes_entregados || 0);
     this.paquetesTotal.set(data.paquetes_total || 0);
     this.zonaRuta.set(data.zona_ruta || '');
+    this.vehiculoSeleccionado.set(data.vehiculo || '');
+    this.minimoGarantizado.set(data.minimo_garantizado || 0)
     this.entregaPrimerPaquete.set(data.entrega_primer_paquete || '');
     this.entregaUltimoPaquete.set(data.entrega_ultimo_paquete || '');
     this.gananciaPaquete.set(data.ganancia_paquete || 0);
@@ -137,6 +147,14 @@ export class AgregarGanancia implements OnInit {
       this.notificationService.warning('Deben seleccionar una fecha.');
       return;
     }
+    if(!this.minimoGarantizado()) {
+      this.notificationService.warning('Debe tener un minimo garantizado');
+      return;
+    }
+    if(!this.vehiculoSeleccionado()) {
+      this.notificationService.warning('No selecciono ningun vehiculo');
+      return;
+    }
 
     this.loading.set(true);
     const supabase = this.supabaseService.getClient();
@@ -145,6 +163,8 @@ export class AgregarGanancia implements OnInit {
       paquetes_entregados: this.paquetesEntregados(),
       paquetes_total: this.paquetesTotal(),
       zona_ruta: this.zonaRuta().trim(),
+      vehiculo: this.vehiculoSeleccionado(),
+      minimo_garantizado: this.minimoGarantizado(), 
       entrega_primer_paquete: this.entregaPrimerPaquete() || null,
       entrega_ultimo_paquete: this.entregaUltimoPaquete() || null,
       ganancia_paquete: this.gananciaPaquete(),
