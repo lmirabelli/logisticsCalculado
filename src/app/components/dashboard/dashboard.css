@@ -282,6 +282,36 @@
     }
 }
 
+.lista-semanas { list-style: none; margin: 0; padding: 0; }
+
+.fila-semana {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+.fila-semana:last-child { border-bottom: 0; }
+.fila-semana.actual { font-weight: 600; }
+
+.semana-rango small { display: block; opacity: 0.7; font-weight: 400; }
+.semana-barra { height: 0.5rem; }
+.semana-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: currentColor;
+  opacity: 0.35;
+}
+.semana-total { text-align: right; font-variant-numeric: tabular-nums; }
+.semana-total small { display: block; opacity: 0.7; font-weight: 400; }
+
+@media (max-width: 480px) {
+  .fila-semana { grid-template-columns: 1fr auto; }
+  .semana-barra { grid-column: 1 / -1; grid-row: 2; }
+}
+
 @keyframes spin {
     to {
         transform: rotate(360deg);

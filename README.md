@@ -7,3 +7,7 @@
 - ✨ Agregado campo "Vehículo" al formulario de ganancias
 - ✨ Agregado campo "Mínimo Garantizado" al formulario de ganancias
 - 🛠️ Modificado: el mínimo garantizado ahora se muestra en el resumen (cuando aplica)
+
+## <span style="color:#3F98ED"> UPDATE 1.2 </span>
+
+- ✨ Agregado la ganancia semanal en el dashboard con fecha de cobro aplicada al miercoles de la semana siguiente

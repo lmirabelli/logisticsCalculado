@@ -46,6 +46,25 @@
         </div>
       </section>
 
+      <!-- Ganancias por semana -->
+      <section class="seccion ganancias-semanales">
+        <h2 class="titulo-seccion">Últimas 8 semanas</h2>
+        <ul class="lista-semanas">
+          @for (semana of resumenSemanal(); track semana.inicio.getTime()) {
+            <li class="fila-semana" [class.actual]="$first">
+              <span class="semana-rango">
+                {{ semana.inicio | date: 'dd/MM' }} al {{ semana.fin | date: 'dd/MM' }}
+                <small>{{ $first ? 'En curso' : '' }}</small>
+              </span>
+              <span class="semana-barra" aria-hidden="true">
+                <span [style.width.%]="semana.porcentaje"></span>
+              </span>
+              <span class="semana-total">{{ formatMoneda(semana.total) }} <small>dia de cobro: {{ semana.cobro | date: 'dd/MM' }}</small></span>
+            </li>
+          }
+        </ul>
+      </section>
+
       <!-- Desglose por mes -->
       <section class="seccion desglose-meses">
         <h2 class="titulo-seccion">Desglose por Mes</h2>

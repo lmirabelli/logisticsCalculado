@@ -6,6 +6,9 @@ import { NotificationService } from '../../services/notification';
 import { ResumenMensual } from '../../../models/calculos';
 import { Ganancia } from '../../../models/ganancias';
 import { Gasto } from '../../../models/gastos';
+import { ResumenSemanal } from '../../../models/semana';
+
+
 
 @Component({
   selector: 'app-dashboard',
@@ -18,8 +21,8 @@ export class Dashboard implements OnInit {
   nombreUsuario = signal<string>('');
   resumenMensual = signal<ResumenMensual[]>([]);
   loading = signal<boolean>(true);
+  resumenSemanal = signal<ResumenSemanal[]>([]);
 
-  // Totales generales (todos los meses)
   totalGeneralGanancias = signal<number>(0);
   totalGeneralGastos = signal<number>(0);
   totalGeneralBeneficio = signal<number>(0);
@@ -43,7 +46,6 @@ export class Dashboard implements OnInit {
     const supabase = this.supabaseService.getClient();
 
     try {
-      // 1. Usuario logueado
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) {
         this.notificationService.error('Sesión expirada.');
@@ -51,7 +53,6 @@ export class Dashboard implements OnInit {
         return;
       }
 
-      // 2. Perfil
       const { data: perfil } = await supabase
         .from('perfiles')
         .select('id, nombre, username')
@@ -66,7 +67,6 @@ export class Dashboard implements OnInit {
 
       this.nombreUsuario.set(perfil.nombre || perfil.username || 'Usuario');
 
-      // 3. Traer TODAS las ganancias (sin filtro de fecha)
       const { data: ganancias, error: errGan } = await supabase
         .from('ganancias')
         .select('*')
@@ -75,7 +75,6 @@ export class Dashboard implements OnInit {
 
       if (errGan) console.error('Error ganancias:', errGan);
 
-      // 4. Traer TODOS los gastos
       const { data: gastos, error: errGas } = await supabase
         .from('gastos')
         .select('*')
@@ -84,7 +83,6 @@ export class Dashboard implements OnInit {
 
       if (errGas) console.error('Error gastos:', errGas);
 
-      // 5. Procesar y agrupar por mes
       const resumen = this.procesarDatos(
         ganancias || [],
         gastos || []
@@ -92,6 +90,7 @@ export class Dashboard implements OnInit {
 
       this.resumenMensual.set(resumen);
       this.calcularTotalesGenerales(resumen);
+      this.resumenSemanal.set(this.procesarSemanas(ganancias || []));
 
     } catch (error) {
       this.notificationService.error('Error al cargar el dashboard.');
@@ -104,7 +103,6 @@ export class Dashboard implements OnInit {
   private procesarDatos(ganancias: Ganancia[], gastos: Gasto[]): ResumenMensual[] {
     const mapaMeses = new Map<string, ResumenMensual>();
 
-    // Procesar ganancias
     for (const g of ganancias) {
       if (!g.fecha) continue;
       const key = this.obtenerKeyMes(g.fecha);
@@ -136,7 +134,6 @@ export class Dashboard implements OnInit {
       r.paquetesTotales += g.paquetes_total || 0;
       r.cantidadRutas += 1;
 
-      // Calcular minutos de ruta
       const minutos = this.calcularMinutosRuta(
         g.entrega_primer_paquete,
         g.entrega_ultimo_paquete
@@ -146,7 +143,6 @@ export class Dashboard implements OnInit {
       }
     }
 
-    // Procesar gastos
     for (const g of gastos) {
       if (!g.fecha) continue;
       const key = this.obtenerKeyMes(g.fecha);
@@ -176,7 +172,6 @@ export class Dashboard implements OnInit {
       r.cantidadGastos += 1;
     }
 
-    // Calcular derivados de cada mes
     const resultado: ResumenMensual[] = [];
     mapaMeses.forEach(r => {
       r.beneficio = r.totalGanancias - r.totalGastos;
@@ -190,13 +185,45 @@ export class Dashboard implements OnInit {
       resultado.push(r);
     });
 
-    // Ordenar del más reciente al más antiguo
     resultado.sort((a, b) => {
       if (a.anio !== b.anio) return b.anio - a.anio;
       return b.mesNumero - a.mesNumero;
     });
 
     return resultado;
+  }
+
+  private procesarSemanas(ganancias: Ganancia[]): ResumenSemanal[] {
+    const hoy = new Date();
+    const lunesActual = new Date(
+      hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7)
+    );
+
+    const semanas: ResumenSemanal[] = Array.from({ length: 8 }, (_, i) => {
+      const inicio = new Date(lunesActual);
+      inicio.setDate(inicio.getDate() - i * 7);
+      const fin = new Date(inicio);
+      fin.setDate(fin.getDate() + 6);
+      const cobro = new Date(inicio)
+      cobro.setDate(cobro.getDate() + 9)
+      return { inicio, fin, cobro, total: 0, rutas: 0, porcentaje: 0 };
+    });
+
+    for (const g of ganancias) {
+      if (!g.fecha) continue;
+      const [y, m, d] = g.fecha.slice(0, 10).split('-').map(Number);
+      const fecha = new Date(y, m - 1, d);
+      const semana = semanas.find(s => fecha >= s.inicio && fecha <= s.fin);
+      if (!semana) continue;
+      semana.total += (g.ganancia_paquete || 0) * (g.paquetes_entregados || 0);
+      semana.rutas += 1;
+    }
+
+    const maximo = Math.max(...semanas.map(s => s.total));
+    for (const s of semanas) {
+      s.porcentaje = maximo > 0 ? (s.total / maximo) * 100 : 0;
+    }
+    return semanas;
   }
 
   private obtenerKeyMes(fecha: string): string {
@@ -249,7 +276,6 @@ export class Dashboard implements OnInit {
     this.promedioGeneralPPH.set(totalHoras > 0 ? totalEntregados / totalHoras : 0);
   }
 
-  // Helpers de formato
   formatMoneda(valor: number): string {
     return `$${valor.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
@@ -270,7 +296,6 @@ export class Dashboard implements OnInit {
     return `${p.toFixed(1)}%`;
   }
 
-  // Clases dinámicas para colores según valor
   getClaseBeneficio(valor: number): string {
     return valor >= 0 ? 'positivo' : 'negativo';
   }
